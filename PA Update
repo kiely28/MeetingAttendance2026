@@ -1,0 +1,452 @@
+### Step-by-Step Guide: Add User ID and Username List to the Normal Approval Email in Power Automate
+
+This guide modifies your existing successful processing email only. Your Error Handler email will remain unchanged.
+
+The goal is to update your existing Power Automate flow so that the normal approval email includes a table of all `UserID` and `Username` records associated with the same `ReferenceNo`.
+
+For example, if a reactivation request contains three users, the email will contain all three users in a readable table, along with the generated Excel attachment.
+
+Sample email output
+
+ReferenceNo: GNS-202610-0097
+
+| User ID | Username       |
+| ------- | -------------- |
+| 101     | Bong Gakaday   |
+| 102     | Juan Dela Cruz |
+| 103     | Pedro Santos   |
+
+One approval email, one ReferenceNo, multiple users, and one Excel attachment.
+
+### 1\. Understand where to insert the new action
+
+You already have a `Scope - Process Request` that performs the following actions:
+
+* Retrieves records with the same `ReferenceNo`.
+
+* Collects UserIDs and UserNames.
+
+* Retrieves approval information and signatures.
+
+* Generates the Excel file.
+
+* Sends an email with the Excel attachment.
+
+We will add a Create HTML table action immediately before your existing normal `Send an email (V2)` action.
+
+Scope - Process Request
+
+1
+
+Get items — same ReferenceNo
+
+2
+
+Prepare UserIDs and UserNames
+
+3
+
+Retrieve approval information and signatures
+
+4
+
+Create Excel file and run Office Script
+
+5
+
+Get generated Excel file content
+
+6
+
+NEW: Create HTML table — User Details
+
+7
+
+Send an email (V2) — Approval Email
+
+8
+
+Update all matching items to Completed
+
+The new action will use the SharePoint records you already retrieved. You do not need another SharePoint Get items action if your existing Get items already retrieves all users associated with the same ReferenceNo.
+
+### 2\. Add Create HTML table
+
+### Step 1 — Open your existing flow
+
+* Open Power Automate.
+
+* Open your existing Reactivation processing flow.
+
+* Select Edit.
+
+* Expand `Scope - Process Request`.
+
+* Locate your existing Send an email (V2) action, which sends the normal approval email with the generated Excel file.
+
+### Step 2 — Insert the new action
+
+* Click the + button immediately before your existing `Send an email (V2)` action.
+
+* Select Add an action.
+
+* Search for `Create HTML table`.
+
+* Select Data Operations – Create HTML table.
+
+![How to trigger an email via Power Automate that contains details of all "completed" tasks that are populated from a SharePoint list, when a new item is added to the list? - Microsoft Q&A](https://images.openai.com/static-rsc-4/32gKY2DQVksML3RFHAFnJdbjKy6i_o3LvOilgtfeBU969KOS9HJe7B44-_WXyIx7rIijdnp1FjEAa9qRRJETPYGOXl31leN2myYEwcZ9geAuW6HtrxVgTHsB03dszMjFwo5LlqhKoC9fkiH9hQY5uGssCF3iCxbwdX-Qj6uVrJLnXngf2aTyd35fO-8KqLaA?purpose=fullsize)
+
+![Power Automate - HTML Tables](https://images.openai.com/static-rsc-4/E051DCXk0JD5C8nmBp2m8AW7bOhgYjoJLDDtFXTo8FNadvXyfEcPQN52Kv93M4w_mUgBhvDe43NchF4bSMqyt5dKOdc-nSWopCtrcIkIf559RuA_Hcgmz8uVjH-a74oGDv89O86X-bC6W9pdy4JchUwfkujEWJIvbc3KerAbUI0fNC1Rqti7ymIUrESrdj-F?purpose=fullsize)
+
+![Get Sharepoint list with pending status and include in an email | Microsoft Community Hub](https://images.openai.com/static-rsc-4/rsj6L-YBYVMhhE-9H9iDJPfdnd2R_XU2F87zNfRgRumfIy75bPJeWkDqj8TWjKf9AYeET3XtflPnRDvIQjV2qkLT0I-KGyjz0QmIQxyd1A9c0GPlv2bjNiLe80wauzy2sBY5ZSXyNlbckD0OTZQFs9zx7Jd2waYLw6PzRLkI94wp9Su3YzeQCdWohR2w-94O?purpose=fullsize)
+
+### Step 3 — Rename the action
+
+Rename the action to:
+
+`Create_HTML_Table_Approval_Users`
+
+Renaming actions makes expressions easier to understand and maintain, especially when your flow contains multiple Compose, Get items, and Update item actions.
+
+### Step 4 — Configure the From field
+
+In the From field:
+
+* Click inside the field.
+
+* Open Dynamic content.
+
+* Select `value` from your existing Get items action that retrieves the records for the same `ReferenceNo`.
+
+Do not select the UserIDs array or UserNames array used by your Office Script.
+
+The Create HTML table action needs the SharePoint records themselves so it can create a table with two columns.
+
+The source should be the array returned by your Get items action.
+
+If your Get items action is named `Get_items_Same_ReferenceNo`, the expression for From is:
+
+```text
+body('Get_items_Same_ReferenceNo')?['value']
+```
+
+Use the actual action name in your flow if it differs.
+
+### Step 5 — Configure Columns
+
+Under Columns, change:
+
+`Automatic`
+
+to:
+
+`Custom`
+
+You will then configure two columns.
+
+Column 1
+
+Header
+
+User ID
+
+Value
+
+UserID (dynamic content from the Get items record)
+
+Column 2
+
+Header
+
+Username
+
+Value
+
+Username (dynamic content from the Get items record)
+
+### Column 1: User ID
+
+* Click Add column.
+
+* In Header, type:
+
+`User ID`
+
+3\. In Value, select `UserID` from Dynamic content belonging to your Get items action.
+
+### Column 2: Username
+
+* Click Add column.
+
+* In Header, type:
+
+`Username`
+
+3\. In Value, select `Username` from Dynamic content belonging to your Get items action.
+
+![How to trigger an email via Power Automate that contains details of all "completed" tasks that are populated from a SharePoint list, when a new item is added to the list? - Microsoft Q&A](https://images.openai.com/static-rsc-4/32gKY2DQVksML3RFHAFnJdbjKy6i_o3LvOilgtfeBU969KOS9HJe7B44-_WXyIx7rIijdnp1FjEAa9qRRJETPYGOXl31leN2myYEwcZ9geAuW6HtrxVgTHsB03dszMjFwo5LlqhKoC9fkiH9hQY5uGssCF3iCxbwdX-Qj6uVrJLnXngf2aTyd35fO-8KqLaA?purpose=fullsize)
+
+### Step 6 — Save the action
+
+Your Create HTML table should now be configured to retrieve every UserID and Username for the current `ReferenceNo`.
+
+Example output generated by this action:
+
+```html
+<table>
+  <thead>
+    <tr>
+      <th>User ID</th>
+      <th>Username</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>101</td>
+      <td>Bong Gakaday</td>
+    </tr>
+    <tr>
+      <td>102</td>
+      <td>Juan Dela Cruz</td>
+    </tr>
+    <tr>
+      <td>103</td>
+      <td>Pedro Santos</td>
+    </tr>
+  </tbody>
+</table>
+```
+
+The actual HTML generated by Power Automate may contain additional formatting and attributes. The example above illustrates the resulting table structure.
+
+### 3\. Update your existing Send an email (V2)
+
+Now we will modify your existing normal approval email. We will not create another email action.
+
+### Step 1 — Open your existing email action
+
+Inside `Scope - Process Request`:
+
+* Open your existing `Send an email (V2)`.
+
+* Keep your existing recipient.
+
+* Keep your existing subject.
+
+* Keep your existing Excel attachment configuration.
+
+* Modify only the email Body.
+
+### Step 2 — Replace or update the email body
+
+You may use the following email template.
+
+Hello,
+
+Please see the details of the reactivation request below.
+
+**Request Details**
+- Reference No.: [ReferenceNo]
+- Requesting Section: [RequestingSection]
+- Request Date: [RequestDate]
+- Reactivation Date: [ReactivationDate]
+
+**User Details**
+
+[INSERT HTML TABLE HERE]
+
+Please review the attached Reactivation Form and proceed with the necessary approval.
+
+Thank you.
+
+### Step 3 — Insert the HTML table output
+
+In the actual Power Automate email Body:
+
+* Place your cursor under `User Details`.
+
+* Open Dynamic content.
+
+* Search for `Create_HTML_Table_Approval_Users`.
+
+* Select Output.
+
+![Get Sharepoint list with pending status and include in an email | Microsoft Community Hub](https://images.openai.com/static-rsc-4/rsj6L-YBYVMhhE-9H9iDJPfdnd2R_XU2F87zNfRgRumfIy75bPJeWkDqj8TWjKf9AYeET3XtflPnRDvIQjV2qkLT0I-KGyjz0QmIQxyd1A9c0GPlv2bjNiLe80wauzy2sBY5ZSXyNlbckD0OTZQFs9zx7Jd2waYLw6PzRLkI94wp9Su3YzeQCdWohR2w-94O?purpose=fullsize)
+
+![Power Automate: How to send only one email? - Manuel T Gomes](https://images.openai.com/static-rsc-4/OTl0IW0mXLHJwg31vgohY1jUe2JLQYcdQ7Qnn1vxlpxJ4PK4Mt_YGlyylxEG5FXywOoxIgcR6qyct4Yo_cD-Ou1kJ-JZVHUltebRGDMnUC8qCecScfVy5amTVhKq872QdbVK8gE-v7Bl7B8bU5Pu3_URwYWZA-F1L5saKzLXE7jPf4DqnAGJ1r-0slwNnu7y?purpose=fullsize)
+
+![How to trigger an email via Power Automate that contains details of all "completed" tasks that are populated from a SharePoint list, when a new item is added to the list? - Microsoft Q&A](https://images.openai.com/static-rsc-4/7qMOnY82K2tOYM0gULwzY_eBjNcr036EgqYtQy186I58LvG2bLq_TmzeIFODO3HVOD0JtD8oN_DjVifu_iEfn2MF9YHf7B3mY9Qos81PLBBsPTCBcxI4OZtkmakjgy9q4NC7jxIN-cLEEq45xHCtDc14CuKfdtanKOw7gtinhrNVEnctqylJafWysqmclcxO?purpose=fullsize)
+
+![Add value based colours to HTML table created by Power Automate](https://images.openai.com/static-rsc-4/NgD3qVtJS_u3F2Az5H6IXfjHSg9mo-enndODBM-hU07xH_Gh0XQz2MLNxva9LS9YSldWzeptAHBr6utvWV15inUKLLQMPdMbMVnrh8u3cAjIsU0UAIZZ626oFOlf2gXsokARgVuv2rYCXc_BqdTeXsQaXeLeYatY88WxrQeJL7yavGFYLmJJV2mWdzklFUik?purpose=fullsize)
+
+The output of your Create HTML table action will be inserted into the email body.
+
+### Step 4 — Insert the Request Details dynamic content
+
+Replace the placeholders in your email with the appropriate dynamic content from your SharePoint trigger.
+
+| Email field        | Dynamic content   |
+| ------------------ | ----------------- |
+| Reference No.      | ReferenceNo       |
+| Requesting Section | RequestingSection |
+| Request Date       | RequestDate       |
+| Reactivation Date  | ReactivationDate  |
+
+Use the corresponding fields from the triggering item or the appropriate request-level source.
+
+### Step 5 — Verify the email formatting
+
+The Send an email (V2) action uses an HTML email body.
+
+When you insert the `Output` of Create HTML table into the body, the generated table should render as an actual table, not as raw HTML text.
+
+If you see raw HTML tags in your received email, check that the body is being treated as HTML and that you inserted the dynamic Output of Create HTML table rather than manually converting it to text.
+
+### 4\. Keep your Excel attachment configuration unchanged
+
+You do not need to modify your existing attachment configuration.
+
+Keep your current settings, such as:
+
+| Field              | Existing configuration                         |
+| ------------------ | ---------------------------------------------- |
+| Attachment Name    | Generated Excel filename                       |
+| Attachment Content | Output of Get file content for generated Excel |
+
+The new HTML table is only for the email body. It does not modify the Excel workbook.
+
+### 5\. Final action sequence inside Scope - Process Request
+
+Your updated main processing scope should now look like this:
+
+Scope - Process Request
+
+1
+
+Update main item to Processing
+
+2
+
+Get items — same ReferenceNo
+
+3
+
+Prepare UserIDs and UserNames arrays
+
+4
+
+Retrieve approval information and signature images
+
+5
+
+Get template and Create generated Excel file
+
+6
+
+Run Office Script — Populate Excel
+
+7
+
+Get generated Excel file content
+
+8
+
+Create_HTML_Table_Approval_Users
+
+9
+
+Send an email (V2) — Approval email with Excel attachment and User Details
+
+10
+
+Get_items_Final_Status
+
+11
+
+Apply to each — Update matching items to Completed
+
+The Error Handler remains unchanged.
+
+### 6\. Test your updated email
+
+Use a test request with the same `ReferenceNo` containing three users.
+
+For example:
+
+| ReferenceNo       | UserID | Username       |
+| ----------------- | ------ | -------------- |
+| GNS-202611-TEST01 | 101    | Bong Gakaday   |
+| GNS-202611-TEST01 | 102    | Juan Dela Cruz |
+| GNS-202611-TEST01 | 103    | Pedro Santos   |
+
+### Expected email
+
+Subject: Reactivation Request - For Approval
+
+Hello,
+
+Please see the details of the reactivation request below.
+
+Request Details
+
+* Reference No.: GNS-202611-TEST01
+
+* Requesting Section: GNS
+
+* Request Date: 11/27/2026
+
+* Reactivation Date: 11/28/2026
+
+User Details
+
+| User ID | Username       |
+| ------- | -------------- |
+| 101     | Bong Gakaday   |
+| 102     | Juan Dela Cruz |
+| 103     | Pedro Santos   |
+
+Please review the attached Reactivation Form and proceed with the necessary approval.
+
+Thank you.
+
+Reactivation-GNS-202611-TEST01.xlsx
+
+Excel attachment
+
+### Test checklist
+
+* Only one email is sent for the `ReferenceNo`.
+
+* All UserIDs are displayed.
+
+* All Usernames are displayed.
+
+* UserID and Username are correctly matched.
+
+* The table is readable in Outlook.
+
+* The Excel attachment is included.
+
+* The Error Handler email remains unchanged.
+
+* All records sharing the same `ReferenceNo` are updated to `Completed` after successful processing.
+
+### 7\. Why this is the recommended approach
+
+Using Create HTML table is better than manually building a string with individual UserIDs and Usernames because:
+
+* Automatically handles multiple users. You do not need to manually concatenate each user.
+
+* Maintains the correct UserID and Username pairing. Each row comes from the same SharePoint record.
+
+* Easy to maintain. If the request contains 1, 5, or 15 users, the table adjusts automatically.
+
+* Readable in Outlook. The email displays the user list in a structured table.
+
+* Does not affect the Excel file. The generated workbook and its existing Office Script remain unchanged.
+
+If you'd like, I can also help you enhance the approval email with a more professional HTML layout, including a formatted request summary, styled User Details table, and a cleaner email design suitable for internal company notifications.
+
+5
+
+5
