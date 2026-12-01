@@ -1,0 +1,23 @@
+Background:
+By implementing ESPEC II, we aim to standardize and centralize management items in W/W mold manufacturing and enhance collaboration with upstream and downstream processes. This will promote efficiency and rationalization in global mold production.
+⇒ Information from each site will be accessible in real time by anyone, enabling data utilization (such as analysis), leading to optimal QCD decisions and a well-functioning PDCA cycle.
+
+Problems Encountered:
+
+Objectives:
+
+Proposal: To-Be(Input) ESPECII display
+ESPECII system screen, basic mold information and alumni / Try, Others / Mold transfer/ ES-parts /Jig screen
+Data entry person : MCP Molds and ES-Parts Receipt : Procurement Philippine PRESS Mold progress, and PL/PR Mold ES-Parts and Jig : Parts Eng  
+
+Benefits:
+
+System Architecture Design:
+
+Cost & Benefits:
+
+Return if Investment:
+
+Organization:
+
+Schedule:
